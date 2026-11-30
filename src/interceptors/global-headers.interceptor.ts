@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
 import { Response as ExpressResponse } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { SERVICE_ID_SHORT } from 'src/constants';
+import { getBuildInfo } from '../build-info';
 
 @Injectable()
 export class GlobalHeadersInterceptor implements NestInterceptor {
@@ -18,8 +19,9 @@ export class GlobalHeadersInterceptor implements NestInterceptor {
   env: string;
 
   constructor(private readonly configService: ConfigService) {
-    this.softwareVersion = this.configService.get('SOFTWARE_VERSION');
-    this.releaseDate = this.configService.get('RELEASE_DATE');
+    const { softwareVersion, releaseDate } = getBuildInfo();
+    this.softwareVersion = softwareVersion;
+    this.releaseDate = releaseDate;
     this.releaseNoOfDate = this.configService.get('RELEASE_NO_OF_DATE');
     this.env = this.configService.get('ENV');
   }

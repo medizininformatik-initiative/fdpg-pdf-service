@@ -27,6 +27,9 @@ ENV CHROME_BIN="/usr/bin/chromium-browser" \
 WORKDIR /usr/src/app
 EXPOSE 3000
 
+# The service reads its version and release date from package.json.
+COPY package.json ./
+
 COPY print-frontend ./print-frontend
 COPY --from=productionModules /usr/src/app/node_modules ./node_modules
 COPY --from=build /usr/src/app/dist ./dist
