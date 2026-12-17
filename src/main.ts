@@ -1,4 +1,5 @@
 import { configureTelemetry } from './telemetry';
+import { getBuildInfo } from './build-info';
 import * as dotenv from 'dotenv';
 
 dotenv.config({ path: `.env.local` });
@@ -9,7 +10,7 @@ configureTelemetry({
   connectionString: process.env.OTEL_EXPORTER_CONNECTION_STRING,
   enableTelemetry:
     (process.env.ENABLE_TELEMETRY ?? '').toLowerCase() === 'true',
-  softwareVersion: process.env.SOFTWARE_VERSION,
+  softwareVersion: getBuildInfo().softwareVersion,
 });
 
 import { NestFactory } from '@nestjs/core';
@@ -24,11 +25,10 @@ import { useContainer } from 'class-validator';
 function configureSwagger(app: INestApplication) {
   if (process.env.ENV !== 'production') {
     const configService = app.get(ConfigService);
-    const softwareVersion = configService.get('SOFTWARE_VERSION');
+    const { softwareVersion, releaseDate } = getBuildInfo();
 
     const buildInfo = [
-      `Release Date: ${configService.get('RELEASE_DATE')}`,
-      `Release Time: ${configService.get('RELEASE_TIME')}`,
+      `Release Date: ${releaseDate}`,
       `Release Number of Date: ${configService.get('RELEASE_NO_OF_DATE')}`,
       `Environment: ${configService.get('ENV')}`,
     ];
